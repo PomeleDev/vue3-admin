@@ -84,3 +84,107 @@ import prettierRecommended from 'eslint-plugin-prettier/recommended';
 ```
 
 **10** | 下载vscode 扩展 [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode) 并且右键 `添加到工作区建议`
+
+<br>
+<br>
+
+# 扩展玩法
+
+### EditorConfig for VS Code
+
+**安装 vsode扩展 `EditorConfig for VS Code` 并`添加到工作区建议`**
+
+- 新建文件 `.editorconfig`
+
+```yaml
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 2
+end_of_line = lf
+```
+
+- 跨编辑器的代码风格配置文件，用于统一团队成员的编码风格
+- 无论团队成员使用 VSCode、WebStorm、Sublime 还是 Vim，都能保持一致的代码格式。
+
+## Git
+
+### 首先需要安装 **husky** 和 **lint-staged**
+
+- 在终端执行 `pnpm install husky lint-staged -D`
+
+### 配置 lint-staged
+
+- 在 `package.json` 中追加写入
+
+```json
+  "lint-staged": {
+    "src/**/*.{js,cjs,ts,vue}": [
+      "npx eslint --fix" / "npm run lint:fix"
+    ],
+    "src/**/*.{html,json,css,scss}": [
+      "npx prettier --write"
+    ]
+```
+
+> 用于在 Git 提交前对暂存文件进行自动检查和修复的工具配置
+
+**第一条规则：**
+
+- 匹配文件：src 目录下所有 .js、.cjs、.ts、.vue 文件
+- 执行操作：运行 eslint --fix 自动修复代码问题
+
+**第二条规则：**
+
+- 匹配文件：src 目录下所有 .html、.json、.css、.scss 文件
+- 执行操作：运行 prettier --write 格式化代码
+
+**lint-staged 通常和 husky（Git hooks 工具）一起使用：**  
+**工作流：`git commit` → husky 触发钩子 → 调用 lint-staged → 检查代码**
+
+### 配置 husky
+
+- **初始化husky** 终端运行 `npx husky init`
+
+- **修改提交前需要做的校验**
+  - 打开初始化生成的 `.husky` 文件夹 找到 `pre-commit`
+  - 将里面原始的 `npm test` 修改为 `npx lint-staged`
+
+### Commitlint - 规范提交
+
+|   类型   | 描述                                                                                                        |
+| :------: | :---------------------------------------------------------------------------------------------------------- |
+|  build   | 主要目的是修改项目构建系统（例如 glup，webpack，rollup 的配置等）的提交                                     |
+|  chore   | 不属于以上类型的其他类型 ci 主要目的是修改项目继续集成流程（例如Travis,Jenkins，GitLab Cl,Circle 等）的提交 |
+|   docs   | 文档更新                                                                                                    |
+|   feat   | 新功能,新特性                                                                                               |
+|   fix    | 修改bug                                                                                                     |
+|   pref   | 更改代码,以提高性能                                                                                         |
+| refactor | 代码重构（重构,在不影响代码内部行为、功能下的代码修改）                                                     |
+|  revert  | 恢复上一次提交                                                                                              |
+|  style   | 不影响程序逻辑的代码修改（修改空白字符，格式缩进，补全缺失的分号等，没有改变代码逻辑）                      |
+|   test   | 测试用例新增、修改                                                                                          |
+
+#### 安装依赖库
+
+**在终端执行** `pnpm install @commitlint/cli @commitlint/config-conventional -D`
+
+#### 配置 Commitlint
+
+**新建文件** `commitlint.config.cjs` 配置文件
+
+```cjs
+module.exports = {
+  extends: ["@commitlint/config-conventional"]
+}
+```
+
+#### 新增钩子 `commit-msg`
+
+```bash
+npx commitlint --edit $1
+
+npx --no-install commitlint --edit $1 // 关闭自动更新 commitlint
+```
